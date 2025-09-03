@@ -25,16 +25,16 @@ if ! command -v dapr &> /dev/null; then
     exit 1
 fi
 
-# Check if Dapr is initialized
-if ! dapr status 2>/dev/null | grep -q "dapr-placement"; then
+# Check if Dapr placement service is running (self-hosted)
+if ! docker ps --format "table {{.Names}}" | grep -q "dapr_placement"; then
     echo "Initializing Dapr..."
     dapr init -s
     echo "Waiting for Dapr to initialize..."
     sleep 10
 fi
 
-# Check if scheduler is running
-if ! pgrep -f "scheduler" > /dev/null; then
+# Check if Dapr scheduler is running (self-hosted)
+if ! docker ps --format "table {{.Names}}" | grep -q "dapr_scheduler"; then
     echo "Starting Dapr scheduler..."
     ~/.dapr/bin/scheduler > /dev/null 2>&1 &
     SCHEDULER_PID=$!
@@ -62,7 +62,8 @@ cd backend
 dapr run --app-id compliance-agent-backend \
          --app-port 9160 \
          --dapr-http-port 3501 \
-         --resources-path ../dapr \
+        --log-level debug \
+         --resources-path ../dapr/components/ \
          -- python3 compliance_agent_service.py &
 COMPLIANCE_PID=$!
 
@@ -75,7 +76,8 @@ echo "Starting main backend service with Dapr..."
 dapr run --app-id adaptive-interface-backend \
          --app-port 9161 \
          --dapr-http-port 3500 \
-         --resources-path ../dapr \
+         --log-level debug \
+         --resources-path ../dapr/components/ \
          -- python3 main.py &
 MAIN_PID=$!
 

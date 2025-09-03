@@ -88,3 +88,6 @@ dapr-agents/dapr_agents/storage/graphstores/neo4j/client.py
 dapr-agents/quickstarts/02_llm_call_open_ai/openrouter_test.py
 dapr-agents/quickstarts/02_llm_call_open_ai/openrouter_updated.py
 dapr-agents/quickstarts/08-data-agent-mcp-chainlit/README.md
+
+# Chainlit configuration and cache files
+**/.chainlit/

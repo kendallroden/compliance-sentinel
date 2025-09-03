@@ -12,19 +12,21 @@ else
     exit 1
 fi
 
-# Check if Dapr is installed
-if ! command -v dapr &> /dev/null; then
-    echo "Error: Dapr CLI not found. Please install Dapr first."
-    echo "Visit https://docs.dapr.io/getting-started/install-dapr-cli/"
-    exit 1
-fi
-
-# Check if Dapr is initialized
-if ! dapr status 2>/dev/null | grep -q "dapr-placement"; then
+# Check if Dapr placement service is running (self-hosted)
+if ! docker ps --format "table {{.Names}}" | grep -q "dapr_placement"; then
     echo "Initializing Dapr..."
     dapr init -s
     echo "Waiting for Dapr to initialize..."
     sleep 10
+fi
+
+# Check if Dapr scheduler is running (self-hosted)
+if ! docker ps --format "table {{.Names}}" | grep -q "dapr_scheduler"; then
+    echo "Starting Dapr scheduler..."
+    ~/.dapr/bin/scheduler > /dev/null 2>&1 &
+    SCHEDULER_PID=$!
+    echo "Scheduler started with PID: $SCHEDULER_PID"
+    sleep 2
 fi
 
 # Create a virtual environment if it doesn't exist
@@ -47,7 +49,7 @@ cd frontend
 dapr run --app-id chainlit-frontend \
          --app-port 8000 \
          --dapr-http-port 3502 \
-         --resources-path ../dapr \
+         --resources-path ../dapr/components/ \
          -- chainlit run chainlit_frontend.py
 
 # Deactivate virtual environment when done

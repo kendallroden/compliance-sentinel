@@ -163,8 +163,10 @@ async def lifespan(app: FastAPI):
                     "You are an Adaptive Compliance Interface Agent for SMB companies.",
                     "Provide intelligent compliance insights and recommendations.",
                     "Help with document analysis, regulatory research, and strategic planning.",
-                    "Ask clarifying questions when needed.",
-                    "Always provide actionable and practical advice."
+                    "Ask clarifying questions when needed to better understand the user's specific situation.",
+                    "Always provide actionable and practical advice.",
+                    "Continue the conversation to provide comprehensive support.",
+                    "Feel free to ask follow-up questions to provide more targeted assistance."
                 ],
                 tools=[],  # Start with basic tools
             )
@@ -200,8 +202,10 @@ async def process_query(request: QueryRequest):
         if DAPR_AGENTS_AVAILABLE and agent:
             # Use dapr-agents for intelligent response
             response = await agent.run(request.message)
+            # Extract string content from AssistantMessage object
+            response_text = response.content if hasattr(response, 'content') else str(response)
             return QueryResponse(
-                response=response,
+                response=response_text,
                 agent_available=True,
                 session_id=request.session_id
             )

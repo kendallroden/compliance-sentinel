@@ -108,7 +108,8 @@ async def dapr_events(request: Request):
     data = await request.json()
     # In a real scenario, you would process the event data here
     logger.info(f"Received Dapr event: {data}")
-    return {"status": "success"}
+    # Return HTTP 200 with no body for successful processing
+    return
 
 @app.get("/health")
 async def health_check():
