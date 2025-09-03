@@ -64,30 +64,35 @@ Compliance Sentinel is inherently designed as a distributed system, leveraging D
 
 Here's how Dapr facilitates our distributed thinking:
 
-*   **Service Invocation**: Microservices like the `Adaptive Interface` and `Workflow Agent` communicate seamlessly using Dapr's service invocation API. This provides built-in mTLS encryption, retries, and tracing, ensuring reliable communication across the distributed landscape without complex network configurations.
-*   **State Management**: Both `Workflow Agent` and `Harvester Insights Agent` utilize Dapr's state management building block. This allows them to persist workflow states and generated insights to a pluggable state store (Redis and PostgreSQL in our case) without needing to know the underlying database technology. This enhances resilience by making services stateless and easily scalable.
-*   **Publish/Subscribe (Pub/Sub)**: The `Harvester Insights Agent` publishes events (e.g., "insights-ready") to a Dapr Pub/Sub component, which the `Workflow Agent` subscribes to. This asynchronous communication pattern decouples services, improving fault tolerance and enabling event-driven architectures. If a service is temporarily unavailable, messages are queued and delivered when it recovers.
-*   **Workflow API**: The `Workflow Agent` orchestrates the entire compliance process using Dapr's Workflow API. This allows us to define long-running, durable workflows that can span multiple microservices and external systems. Dapr ensures the workflow state is persisted, enabling it to resume from where it left off even if services crash or restart, directly contributing to **Workflow Resilience**.
+- **Service Invocation**: Microservices like the `Adaptive Interface` and `Workflow Agent` communicate seamlessly using Dapr's service invocation API. This provides built-in mTLS encryption, retries, and tracing, ensuring reliable communication across the distributed landscape without complex network configurations.
+- **State Management**: Both `Workflow Agent` and `Harvester Insights Agent` utilize Dapr's state management building block. This allows them to persist workflow states and generated insights to a pluggable state store (Redis and PostgreSQL in our case) without needing to know the underlying database technology. This enhances resilience by making services stateless and easily scalable.
+- **Publish/Subscribe (Pub/Sub)**: The `Harvester Insights Agent` publishes events (e.g., "insights-ready") to a Dapr Pub/Sub component, which the `Workflow Agent` subscribes to. This asynchronous communication pattern decouples services, improving fault tolerance and enabling event-driven architectures. If a service is temporarily unavailable, messages are queued and delivered when it recovers.
+- **Workflow API**: The `Workflow Agent` orchestrates the entire compliance process using Dapr's Workflow API. This allows us to define long-running, durable workflows that can span multiple microservices and external systems. Dapr ensures the workflow state is persisted, enabling it to resume from where it left off even if services crash or restart, directly contributing to **Workflow Resilience**.
 
 By embracing Dapr, we've built a system where each component can be developed, deployed, and scaled independently, contributing to a robust and highly available solution for navigating regulatory requirements.
 
 ### 1. User Interface Layer
+
 - **Chainlit Frontend**: A web-based chat interface that provides a conversational experience for users to interact with the compliance assistant.
 
 ### 2. Agent Layer
+
 - **Adaptive Interface Agent**: The main backend service that:
+
   - Processes user requests from the frontend
   - Routes requests to the appropriate specialized agents
   - Manages responses and user sessions
   - Serves as the primary communication hub
 
 - **Compliance Agent**: A specialized agent that:
+
   - Processes compliance queries using OpenAI's language models
   - Provides direct responses to simple compliance questions
   - Handles natural language understanding and generation
   - Maintains conversation context for follow-up questions
 
 - **Workflow Agent**: An orchestration agent that:
+
   - Manages complex, multi-step compliance processes
   - Ensures fault tolerance through Dapr Workflow
   - Maintains state persistence for long-running workflows
@@ -102,6 +107,7 @@ By embracing Dapr, we've built a system where each component can be developed, d
   - Interacts with the PostgreSQL database for data persistence
 
 ### 3. Communication Layer
+
 Our agents communicate through Dapr's building blocks:
 
 - **Service Invocation**: For direct, synchronous communication between services
@@ -110,6 +116,7 @@ Our agents communicate through Dapr's building blocks:
 - **Workflow API**: For orchestrating complex, long-running processes
 
 ### 4. Data Layer
+
 - **PostgreSQL Database**: For storing:
   - Compliance frameworks and requirements
   - Assessment results and insights
@@ -145,39 +152,46 @@ We have implemented approximately 50% of the planned functionality. For a detail
 ## 🛠️ Getting Started
 
 ### Prerequisites
+
 - Python 3.9+
 - Dapr CLI (v1.15+)
+- Docker desktop
 - Redis (for Dapr state store and pub/sub)
 - OpenAI API key
 
 ### Installation
 
 1. Clone the repository:
+
    ```bash
    git clone https://github.com/yourusername/compliance-sentinel.git
    cd compliance-sentinel
    ```
 
 2. Set up environment variables:
+
    ```bash
    cp hackathon-dapr/.env.example hackathon-dapr/.env
    # Edit .env with your OpenAI API key and other settings
    ```
 
 3. Initialize Dapr:
-   ```bash
-   dapr init -s
-   ```
+
+```bash
+ dapr init
+```
 
 ### Running the Application
 
 1. Run the backend services:
+
    ```bash
    cd hackathon-dapr/adaptive-interface
    ./run-backend-test.sh
    ```
 
 2. In a separate terminal, run the frontend:
+
    ```bash
    cd hackathon-dapr/adaptive-interface
    ./run-frontend-test.sh
@@ -197,7 +211,6 @@ For a detailed development roadmap and implementation plan, please refer to the 
 - **Event-Driven Communication**: Decoupled, scalable communication between components
 - **State Persistence**: Durable state management for long-running processes
 - **Comprehensive Insights**: Detailed compliance analysis and recommendations
-
 
 ## 🤝 Contributing
 
